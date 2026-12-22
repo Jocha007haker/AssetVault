@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+*.db
+*.sqlite3
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+
+# Environment
+.env
+.env.local
+
+# Storage uploads (keep directory structure)
+storage/assets/*
+!storage/assets/.gitkeep
+storage/thumbnails/*
+!storage/thumbnails/.gitkeep
+storage/materials/*
+!storage/materials/.gitkeep
+storage/textures/*
+!storage/textures/.gitkeep
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

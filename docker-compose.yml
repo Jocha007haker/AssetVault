@@ -1,0 +1,47 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: assetvault-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-assetvault}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-assetvault}
+      POSTGRES_DB: ${POSTGRES_DB:-assetvault}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-assetvault}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: assetvault-backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-assetvault}:${POSTGRES_PASSWORD:-assetvault}@postgres:5432/${POSTGRES_DB:-assetvault}
+      STORAGE_ROOT: /app/storage
+      CORS_ORIGINS: http://localhost:4200,http://localhost:80,http://localhost
+    volumes:
+      - ./storage:/app/storage
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: assetvault-frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:

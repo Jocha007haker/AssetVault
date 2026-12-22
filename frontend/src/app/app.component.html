@@ -1,0 +1,572 @@
+<div class="app-shell">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand" (click)="setNav('dashboard')">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" />
+          <path d="M3 7l9 5 9-5" />
+          <path d="M12 22V12" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">AssetVault</div>
+        <div class="brand-sub">3D Asset Manager</div>
+      </div>
+    </div>
+
+    <nav class="nav-list">
+      @for (item of navItems; track item.id) {
+        <button
+          type="button"
+          class="nav-item"
+          [class.active]="activeNav() === item.id"
+          (click)="setNav(item.id)">
+          <span class="nav-dot"></span>
+          <span>{{ item.label }}</span>
+        </button>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="avatar">J</div>
+        <div class="user-meta">
+          <div class="user-name">Jocha007haker</div>
+          <div class="user-role">Developer</div>
+        </div>
+        <span class="status-dot"></span>
+      </div>
+      <div class="version-label">v1.0.0</div>
+    </div>
+  </aside>
+
+  <!-- Main Area -->
+  <div class="main-area">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input
+          id="global-search-input"
+          type="text"
+          [(ngModel)]="searchQuery"
+          (ngModelChange)="onSearchChange()"
+          placeholder="Search assets... (Ctrl + K)" />
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" title="Notifications" (click)="loadAll()">
+          <span>🔔</span>
+          <span class="notif-badge">3</span>
+        </button>
+        <button type="button" class="icon-btn" title="Settings" (click)="setNav('settings')">⚙</button>
+      </div>
+    </header>
+
+    <!-- Scrollable Content -->
+    <main class="content-scroll">
+      @if (activeNav() === 'dashboard') {
+        <!-- Hero Banner -->
+        <section class="hero-banner">
+          <div class="hero-left">
+            <div class="hero-cube">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" />
+                <path d="M3 7l9 5 9-5" />
+                <path d="M12 22V12" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="hero-title">Asset<span>Vault</span></h1>
+              <p class="hero-tagline">Organize · Manage · Explore</p>
+            </div>
+            <div class="hero-divider"></div>
+            <p class="hero-desc">Your 3D assets, organized and ready to use.</p>
+          </div>
+          <svg class="hero-wireframe" viewBox="0 0 420 110" fill="none">
+            <path d="M0 105 L65 42 L130 92 L195 22 L270 86 L345 14 L420 96" stroke="#3b82f6" stroke-opacity="0.55" stroke-width="1.3"/>
+            <path d="M25 108 L95 58 L165 98 L245 36 L315 88 L395 45" stroke="#60a5fa" stroke-opacity="0.35" stroke-width="1"/>
+            <path d="M65 42 L95 58 L130 92 M195 22 L245 36 L270 86 M345 14 L315 88" stroke="#3b82f6" stroke-opacity="0.3" stroke-width="0.9"/>
+          </svg>
+        </section>
+
+        <!-- KPI Row -->
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-head">Total Assets</div>
+            <div class="kpi-body">
+              <div class="kpi-value">{{ analytics()?.total_assets ?? totalAssets() }}</div>
+              <span class="kpi-delta up">↑ +12%</span>
+              <svg class="sparkline blue" viewBox="0 0 90 28"><polyline fill="none" stroke="currentColor" stroke-width="2.2" points="2,24 22,19 42,22 62,10 88,4"/></svg>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-head">Collections</div>
+            <div class="kpi-body">
+              <div class="kpi-value">{{ analytics()?.total_collections ?? collections().length }}</div>
+              <span class="kpi-delta up">↑ +2%</span>
+              <svg class="sparkline purple" viewBox="0 0 90 28"><polyline fill="none" stroke="currentColor" stroke-width="2.2" points="2,22 24,20 44,14 66,17 88,7"/></svg>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-head">Total Size</div>
+            <div class="kpi-body">
+              <div class="kpi-value">{{ formatBytes(analytics()?.total_size_bytes ?? 0) }}</div>
+              <span class="kpi-delta up">↑ +18%</span>
+              <svg class="sparkline green" viewBox="0 0 90 28"><polyline fill="none" stroke="currentColor" stroke-width="2.2" points="2,25 22,17 44,19 68,8 88,5"/></svg>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-head">Formats</div>
+            <div class="kpi-body">
+              <div class="kpi-value">{{ analytics()?.total_formats ?? 0 }}</div>
+              <span class="kpi-delta up">↑ +1%</span>
+              <svg class="sparkline orange" viewBox="0 0 90 28"><polyline fill="none" stroke="currentColor" stroke-width="2.2" points="2,23 26,18 48,15 70,11 88,16"/></svg>
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- Library + Details Split (Dashboard / Assets / Favorites / Models / Search) -->
+      @if (activeNav() === 'dashboard' || activeNav() === 'assets' || activeNav() === 'favorites' || activeNav() === 'models' || activeNav() === 'search') {
+        <section class="workspace-split" [class.no-drawer]="!selectedAsset()">
+          <div class="library-panel">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <span class="panel-icon">🧊</span>
+                <h2>
+                  @if (activeNav() === 'favorites') { Favorite Assets }
+                  @else if (activeNav() === 'models') { 3D Models }
+                  @else { Asset Library }
+                </h2>
+                @if (selectedCollectionId()) {
+                  <button type="button" class="clear-filter-pill" (click)="selectedCollectionId.set(null); loadAssets()">
+                    Clear collection filter ✕
+                  </button>
+                }
+              </div>
+
+              <div class="panel-controls">
+                <div class="view-toggle">
+                  <button type="button" [class.active]="viewMode() === 'grid'" (click)="viewMode.set('grid')">Grid</button>
+                  <button type="button" [class.active]="viewMode() === 'list'" (click)="viewMode.set('list')">List</button>
+                </div>
+
+                <select class="sort-select" [ngModel]="sortBy()" (ngModelChange)="onSortChange($event)">
+                  <option value="newest">Sort: Newest First</option>
+                  <option value="oldest">Sort: Oldest First</option>
+                  <option value="name">Sort: Name (A-Z)</option>
+                  <option value="size_desc">Sort: Largest Size</option>
+                </select>
+
+                <button type="button" class="btn-primary" (click)="showUploadModal.set(true)">
+                  + Upload Asset
+                </button>
+              </div>
+            </div>
+
+            @if (activeNav() === 'search') {
+              <div class="filter-bar">
+                <select class="sort-select" [(ngModel)]="selectedCategory" (ngModelChange)="onSearchChange()">
+                  <option value="">All Categories</option>
+                  <option value="Model">Model</option>
+                  <option value="Environment">Environment</option>
+                  <option value="Nature">Nature</option>
+                  <option value="Prop">Prop</option>
+                </select>
+                <select class="sort-select" [(ngModel)]="selectedFormat" (ngModelChange)="onSearchChange()">
+                  <option value="">All Formats</option>
+                  <option value="GLB">GLB</option>
+                  <option value="GLTF">GLTF</option>
+                  <option value="FBX">FBX</option>
+                  <option value="OBJ">OBJ</option>
+                  <option value="STL">STL</option>
+                  <option value="PLY">PLY</option>
+                </select>
+              </div>
+            }
+
+            @if (viewMode() === 'grid') {
+              <div class="asset-grid">
+                @for (asset of assets(); track asset.id) {
+                  <article
+                    class="asset-card"
+                    [class.selected]="selectedAsset()?.id === asset.id"
+                    (click)="selectAsset(asset)">
+                    <div class="asset-thumb" [style.--accent]="presetAccent(asset.preview_preset)">
+                      <span class="cat-badge" [class]="categoryBadgeClass(asset.category)">{{ asset.category }}</span>
+                      <div class="wire-orb">
+                        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6">
+                          <polygon points="32,6 56,19 56,45 32,58 8,45 8,19" />
+                          <polyline points="8,19 32,32 56,19" />
+                          <line x1="32" y1="32" x2="32" y2="58" />
+                        </svg>
+                      </div>
+                      <button
+                        type="button"
+                        class="fav-mini"
+                        [class.active]="asset.is_favorite"
+                        (click)="toggleFavorite(asset, $event)"
+                        title="Toggle Favorite">
+                        ★
+                      </button>
+                    </div>
+
+                    <div class="asset-info">
+                      <div class="asset-name-row">
+                        <span class="asset-name" [title]="asset.name">{{ asset.name }}</span>
+                        <button type="button" class="del-mini" title="Delete asset" (click)="deleteAsset(asset, $event)">⋮</button>
+                      </div>
+                      <div class="asset-meta">{{ formatBytes(asset.file_size_bytes) }} · {{ asset.format }}</div>
+                    </div>
+                  </article>
+                }
+              </div>
+            } @else {
+              <div class="asset-table-wrap">
+                <table class="asset-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Category</th>
+                      <th>Format</th>
+                      <th>Size</th>
+                      <th>Vertices</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (asset of assets(); track asset.id) {
+                      <tr [class.selected]="selectedAsset()?.id === asset.id" (click)="selectAsset(asset)">
+                        <td>{{ asset.name }}</td>
+                        <td><span class="cat-badge" [class]="categoryBadgeClass(asset.category)">{{ asset.category }}</span></td>
+                        <td>{{ asset.format }}</td>
+                        <td>{{ formatBytes(asset.file_size_bytes) }}</td>
+                        <td>{{ asset.vertices | number }}</td>
+                        <td>
+                          <button type="button" class="btn-ghost-sm" (click)="toggleFavorite(asset, $event)">
+                            {{ asset.is_favorite ? '★' : '☆' }}
+                          </button>
+                          <button type="button" class="btn-ghost-sm" (click)="deleteAsset(asset, $event)">🗑</button>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+
+            <div class="pagination-bar">
+              <span>Showing {{ showingRange() }} assets</span>
+              <div class="page-buttons">
+                <button type="button" [disabled]="page() <= 1" (click)="goToPage(page() - 1)">‹</button>
+                <button type="button" class="active">{{ page() }}</button>
+                <button type="button" [disabled]="page() >= totalPages()" (click)="goToPage(page() + 1)">›</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Asset Details Drawer -->
+          @if (selectedAsset(); as detail) {
+            <aside class="details-drawer">
+              <div class="drawer-header">
+                <div class="drawer-title">
+                  <span class="info-dot">i</span>
+                  <h3>Asset Details</h3>
+                </div>
+                <button type="button" class="close-btn" (click)="selectedAsset.set(null)">✕</button>
+              </div>
+
+              <app-model-viewer
+                [assetId]="detail.id"
+                [format]="detail.format"
+                [preset]="detail.preview_preset"
+                [filePath]="detail.file_path" />
+
+              <div class="detail-heading">
+                <h4>{{ detail.name }}</h4>
+                <span class="cat-badge" [class]="categoryBadgeClass(detail.category)">{{ detail.category }}</span>
+              </div>
+              <p class="detail-desc">{{ detail.description || 'No description provided.' }}</p>
+
+              <div class="detail-specs">
+                <div class="spec-row"><span>Format</span><strong>{{ detail.format }}</strong></div>
+                <div class="spec-row"><span>Size</span><strong>{{ formatBytes(detail.file_size_bytes) }}</strong></div>
+                <div class="spec-row"><span>Vertices</span><strong>{{ detail.vertices | number }}</strong></div>
+                <div class="spec-row"><span>Triangles</span><strong>{{ detail.triangles | number }}</strong></div>
+                @if (detail.dimensions) {
+                  <div class="spec-row"><span>Dimensions</span><strong>{{ detail.dimensions }}</strong></div>
+                }
+                <div class="spec-row"><span>Created</span><strong>{{ detail.created_at | date:'mediumDate' }}</strong></div>
+                <div class="spec-row"><span>Modified</span><strong>{{ detail.updated_at | date:'mediumDate' }}</strong></div>
+              </div>
+
+              @if (detail.tags.length > 0) {
+                <div class="tag-pills">
+                  @for (t of detail.tags; track t.id) {
+                    <span class="tag-pill" [style.borderColor]="t.color">{{ t.name }}</span>
+                  }
+                </div>
+              }
+
+              <div class="drawer-actions">
+                <button type="button" class="btn-primary full" (click)="downloadAsset(detail)">
+                  ⬇ Download
+                </button>
+                <button type="button" class="btn-secondary full" (click)="showAssignCollectionModal.set(true)">
+                  📁 Add to Collection
+                </button>
+                <button type="button" class="btn-secondary full" (click)="toggleFavorite(detail)">
+                  {{ detail.is_favorite ? '★ Remove from Favorites' : '☆ Add to Favorites' }}
+                </button>
+              </div>
+            </aside>
+          }
+        </section>
+      }
+
+      <!-- Collections View -->
+      @if (activeNav() === 'collections') {
+        <section class="sub-panel">
+          <div class="panel-header">
+            <h2>Collections</h2>
+            <button type="button" class="btn-primary" (click)="showCollectionModal.set(true)">+ New Collection</button>
+          </div>
+          <div class="cards-grid-3">
+            @for (col of collections(); track col.id) {
+              <div class="feature-card" (click)="openCollectionFilter(col.id)">
+                <div class="feature-accent" [style.background]="col.accent_color"></div>
+                <h3>{{ col.name }}</h3>
+                <p>{{ col.description || 'Organized 3D asset collection.' }}</p>
+                <span class="count-pill">{{ col.asset_count }} assets</span>
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Tags View -->
+      @if (activeNav() === 'tags') {
+        <section class="sub-panel">
+          <div class="panel-header"><h2>Tags</h2></div>
+          <div class="tag-cloud">
+            @for (t of tags(); track t.id) {
+              <div class="tag-card" [style.borderColor]="t.color">
+                <span class="tag-dot" [style.background]="t.color"></span>
+                <strong>{{ t.name }}</strong>
+                <span>{{ t.asset_count }} assets</span>
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Materials View -->
+      @if (activeNav() === 'materials') {
+        <section class="sub-panel">
+          <div class="panel-header">
+            <h2>Materials</h2>
+            <div class="inline-form">
+              <input type="text" [(ngModel)]="newMaterialName" placeholder="New material name..." />
+              <input type="color" [(ngModel)]="newMaterialColor" />
+              <button type="button" class="btn-primary" (click)="addQuickMaterial()">+ Add Material</button>
+            </div>
+          </div>
+          <div class="cards-grid-3">
+            @for (mat of materials(); track mat.id) {
+              <div class="feature-card">
+                <div class="mat-swatch" [style.background]="mat.base_color"></div>
+                <h3>{{ mat.name }}</h3>
+                <p>{{ mat.shader_type }} · Roughness {{ mat.roughness }} · Metallic {{ mat.metallic }}</p>
+                <small>{{ mat.description }}</small>
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Textures View -->
+      @if (activeNav() === 'textures') {
+        <section class="sub-panel">
+          <div class="panel-header">
+            <h2>Textures</h2>
+            <div class="inline-form">
+              <input type="text" [(ngModel)]="newTextureName" placeholder="New texture name..." />
+              <select [(ngModel)]="newTextureMapType">
+                <option value="Albedo">Albedo</option>
+                <option value="Normal">Normal</option>
+                <option value="Roughness">Roughness</option>
+                <option value="Ambient Occlusion">AO</option>
+              </select>
+              <button type="button" class="btn-primary" (click)="addQuickTexture()">+ Add Texture</button>
+            </div>
+          </div>
+          <div class="cards-grid-3">
+            @for (tex of textures(); track tex.id) {
+              <div class="feature-card">
+                <div class="mat-swatch" [style.background]="tex.preview_color"></div>
+                <h3>{{ tex.name }}</h3>
+                <p>{{ tex.map_type }} · {{ tex.resolution }} · {{ tex.format }}</p>
+                <span class="count-pill">{{ formatBytes(tex.file_size_bytes) }}</span>
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Analytics View -->
+      @if (activeNav() === 'analytics') {
+        <section class="sub-panel">
+          <div class="panel-header"><h2>Storage & Format Analytics</h2></div>
+          @if (analytics(); as stats) {
+            <div class="analytics-grid">
+              <div class="feature-card">
+                <h3>Format Distribution</h3>
+                @for (f of stats.formats; track f.format) {
+                  <div class="bar-row">
+                    <span>{{ f.format }}</span>
+                    <div class="bar-track">
+                      <div class="bar-fill" [style.width.%]="(f.count / (stats.total_assets || 1)) * 100"></div>
+                    </div>
+                    <strong>{{ f.count }}</strong>
+                  </div>
+                }
+              </div>
+
+              <div class="feature-card">
+                <h3>Category Breakdown</h3>
+                @for (c of stats.categories; track c.category) {
+                  <div class="bar-row">
+                    <span>{{ c.category }}</span>
+                    <div class="bar-track">
+                      <div class="bar-fill purple" [style.width.%]="(c.count / (stats.total_assets || 1)) * 100"></div>
+                    </div>
+                    <strong>{{ c.count }}</strong>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </section>
+      }
+
+      <!-- Settings View -->
+      @if (activeNav() === 'settings') {
+        <section class="sub-panel">
+          <div class="panel-header"><h2>Workspace Settings</h2></div>
+          <div class="feature-card">
+            <h3>AssetVault Configuration</h3>
+            <p>Supported Formats: <code>.obj</code>, <code>.fbx</code>, <code>.gltf</code>, <code>.glb</code>, <code>.stl</code>, <code>.ply</code></p>
+            <p>Max Upload Limit: <strong>100 MB</strong> (configurable via <code>MAX_UPLOAD_SIZE_MB</code>)</p>
+            <p>API Docs: <a href="http://localhost:8000/docs" target="_blank">http://localhost:8000/docs</a></p>
+          </div>
+        </section>
+      }
+    </main>
+  </div>
+</div>
+
+<!-- Upload Asset Modal -->
+@if (showUploadModal()) {
+  <div class="modal-backdrop" (click)="showUploadModal.set(false)">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <h3>Upload 3D Asset</h3>
+        <button type="button" class="close-btn" (click)="showUploadModal.set(false)">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>3D File (.glb, .gltf, .obj, .fbx, .stl, .ply)</span>
+          <input type="file" accept=".glb,.gltf,.obj,.fbx,.stl,.ply" (change)="onFilePicked($event)" />
+        </label>
+        <label class="field">
+          <span>Asset Name</span>
+          <input type="text" [(ngModel)]="uploadName" placeholder="e.g. Sci-Fi Rover" />
+        </label>
+        <label class="field">
+          <span>Category</span>
+          <select [(ngModel)]="uploadCategory">
+            <option value="Model">Model</option>
+            <option value="Environment">Environment</option>
+            <option value="Nature">Nature</option>
+            <option value="Prop">Prop</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Tags (comma-separated)</span>
+          <input type="text" [(ngModel)]="uploadTags" placeholder="Sci-Fi, PBR, Game-Ready" />
+        </label>
+        <label class="field">
+          <span>Description</span>
+          <textarea rows="3" [(ngModel)]="uploadDescription" placeholder="Short description..."></textarea>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" (click)="showUploadModal.set(false)">Cancel</button>
+        <button type="button" class="btn-primary" [disabled]="uploading()" (click)="submitUpload()">
+          {{ uploading() ? 'Uploading...' : 'Upload Asset' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- New Collection Modal -->
+@if (showCollectionModal()) {
+  <div class="modal-backdrop" (click)="showCollectionModal.set(false)">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <h3>Create Collection</h3>
+        <button type="button" class="close-btn" (click)="showCollectionModal.set(false)">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>Collection Name</span>
+          <input type="text" [(ngModel)]="newCollectionName" placeholder="e.g. Medieval Props" />
+        </label>
+        <label class="field">
+          <span>Description</span>
+          <textarea rows="2" [(ngModel)]="newCollectionDesc"></textarea>
+        </label>
+        <label class="field">
+          <span>Accent Color</span>
+          <input type="color" [(ngModel)]="newCollectionColor" />
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" (click)="showCollectionModal.set(false)">Cancel</button>
+        <button type="button" class="btn-primary" (click)="createCollection()">Create</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Assign to Collection Modal -->
+@if (showAssignCollectionModal()) {
+  <div class="modal-backdrop" (click)="showAssignCollectionModal.set(false)">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <h3>Add to Collection</h3>
+        <button type="button" class="close-btn" (click)="showAssignCollectionModal.set(false)">✕</button>
+      </div>
+      <div class="modal-body">
+        @for (col of collections(); track col.id) {
+          <button type="button" class="btn-secondary full" (click)="assignSelectedToCollection(col.id)">
+            📁 {{ col.name }} ({{ col.asset_count }})
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+@if (toast()) {
+  <div class="toast">{{ toast() }}</div>
+}
